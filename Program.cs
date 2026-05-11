@@ -1,28 +1,24 @@
 ﻿using AtmApp;
 
-var atm = new Atm(initialBalance: 1000);
-Console.WriteLine($"Initial balance: {atm.GetBalance()}\n");
+var atm = new Atm(10000);
+int depositCount = 100;
+int withdrawCount = 99;
+int depositAmount = 10;
+int withdrawAmount = 10;
 
-// Создаём 10 потоков для пополнения и 10 потоков для снятия
 var threads = new List<Thread>();
 
-for (int i = 0; i < 10; i++)
-{
-    int amount = 100; // каждый поток вносит 100
-    threads.Add(new Thread(() => atm.Deposit(amount)));
-}
+for (int i = 0; i < depositCount; i++)
+    threads.Add(new Thread(() => atm.Deposit(depositAmount)));
 
-for (int i = 0; i < 8; i++)
-{
-    int amount = 50; // каждый поток снимает 50
-    threads.Add(new Thread(() => atm.Withdraw(amount)));
-}
+for (int i = 0; i < withdrawCount; i++)
+    threads.Add(new Thread(() => atm.Withdraw(withdrawAmount)));
 
-// Запускаем все потоки
 foreach (var t in threads) t.Start();
-
-// Ждём завершения всех потоков
 foreach (var t in threads) t.Join();
 
-Console.WriteLine($"\nFinal balance: {atm.GetBalance()}");
-Console.WriteLine($"Expected: 1000 + 10*100 - 8*50 = {1000 + 10*100 - 8*50}");
+int expected = 10000 + depositCount * depositAmount - withdrawCount * withdrawAmount;
+Console.WriteLine($"\n=== RESULT ===");
+Console.WriteLine($"Final balance: {atm.GetBalance()}");
+Console.WriteLine($"Expected:      {expected}");
+Console.WriteLine($"Correct: {atm.GetBalance() == expected}");
